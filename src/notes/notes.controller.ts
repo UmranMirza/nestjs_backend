@@ -37,27 +37,19 @@ export class NotesController {
   }
 
   @Get()
-  findAll(
-    @Req() req: any,
-
-    @Query(
-      'page',
-      new ParseIntPipe({ optional: true }),
-    )
-    page = 1,
-
-    @Query(
-      'limit',
-      new ParseIntPipe({ optional: true }),
-    )
-    limit = 10,
-  ) {
-    return this.notesService.findAll(
-      req.user.id,
-      page,
-      limit,
-    );
-  }
+findAll(
+  @Req() req,
+  @Query('page') page = 1,
+  @Query('limit') limit = 10,
+  @Query('search') search = '',
+) {
+  return this.notesService.findAll(
+    req.user.id,
+    Number(page),
+    Number(limit),
+    search,
+  )
+}
 
   @Get(':id')
   findOne(

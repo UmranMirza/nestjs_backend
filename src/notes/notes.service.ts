@@ -21,37 +21,36 @@ export class NotesService {
   userId: string,
   page = 1,
   limit = 10,
+  search?: string
 ) {
-  const skip = (page - 1) * limit;
+  const skip = (page - 1) * limit
 
-  const [notes, total] = await Promise.all([
-    this.prisma.note.findMany({
-      where: {
-        userId,
-        deletedAt: null,
-      },
-      skip,
-      take: limit,
-      orderBy: {
-        createdAt: 'desc',
-      },
-    }),
+const notes = await this.prisma.note.findMany({
+  where: {
+    userId,
+    deletedAt: null,
+  },
+  skip,
+  take: limit,
+  orderBy: {
+    createdAt: 'desc',
+  },
+})
 
-    this.prisma.note.count({
-      where: {
-        userId,
-        deletedAt: null,
-      },
-    }),
-  ]);
+const total = await this.prisma.note.count({
+  where: {
+    userId,
+    deletedAt: null,
+  },
+})
 
-  return {
-    data: notes,
-    page,
-    limit,
-    total,
-    totalPages: Math.ceil(total / limit),
-  };
+return {
+  data: notes,
+  page,
+  limit,
+  total,
+  totalPages: Math.ceil(total / limit),
+}
 }
 
 async findOne(
