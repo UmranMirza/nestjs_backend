@@ -17,40 +17,57 @@ export class NotesService {
     });
   }
 
-  async findAll(
+ async findAll(
   userId: string,
   page = 1,
   limit = 10,
-  search?: string
+  search = '',
 ) {
   const skip = (page - 1) * limit
 
-const notes = await this.prisma.note.findMany({
-  where: {
+  const where = {
     userId,
     deletedAt: null,
-  },
-  skip,
-  take: limit,
-  orderBy: {
-    createdAt: 'desc',
-  },
-})
+    ...(search
+      ? {
+          OR: [
+            {
+              title: {
+                contains: search,
+                mode: 'insensitive' as const,
+              },
+            },
+            {
+              description: {
+                contains: search,
+                mode: 'insensitive' as const,
+              },
+            },
+          ],
+        }
+      : {}),
+  }
 
-const total = await this.prisma.note.count({
-  where: {
-    userId,
-    deletedAt: null,
-  },
-})
+  const notes = await this.prisma.note.findMany({
+    where,
+    skip,
+    take: limit,
+    orderBy: {
+      createdAt: 'desc',
+    },
+  })
 
-return {
-  data: notes,
-  page,
-  limit,
-  total,
-  totalPages: Math.ceil(total / limit),
-}
+  const total = await this.prisma.note.count({
+    where,
+  })
+
+  return {
+    data: notes,
+    page,
+    limit,
+    total,
+    totalPages: Math.ceil(total / limit),
+  }
 }
 
 async findOne(
